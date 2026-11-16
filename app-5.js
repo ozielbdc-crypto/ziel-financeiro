@@ -11,11 +11,9 @@ async function deletePayableWithTransaction(id){
   const payable = state.payables.find(p => p.id === id);
   if (!payable) return {error:{message:'Conta a pagar não encontrada.'}};
 
-  // Uma conta pode possuir vários lançamentos por causa das baixas parciais.
-  const tx = await supabase.from('transactions').delete().eq('source_id', id);
-  if (tx.error) return tx;
-
-  return await supabase.from('payables').delete().eq('id', id);
+  // Exclusão e baixas vinculadas são tratadas juntas no banco.
+  // Para recorrências, o mês excluído não poderá ser gerado novamente.
+  return await supabase.rpc('delete_payable_with_transactions',{p_id:id});
 }
 
 document.addEventListener('click', async e => {
@@ -24,12 +22,12 @@ document.addEventListener('click', async e => {
 
   const item = state.payables.find(x => x.id === btn.dataset.delPay);
   const descricao = item?.description ? `\n\n${item.description} — ${fmt(item.amount)}` : '';
-  const pago = item?.status === 'Pago';
+  const pago = item?.status === 'Pago'||Number(item?.paid_amount||0)>0;
   const aviso = pago
     ? '\n\nO lançamento financeiro gerado pelo pagamento também será excluído.'
     : '';
 
-  if (!confirm(`Excluir esta conta a pagar?${descricao}${aviso}\n\nEsta ação não poderá ser desfeita.`)) return;
+  if (!confirm(`Excluir esta conta a pagar?${descricao}${aviso}${item?.recurring_payable_id?'\n\nSomente esta parcela será excluída e não será gerada novamente. Os próximos meses continuam ativos.':''}\n\nEsta ação não poderá ser desfeita.`)) return;
 
   await perform(
     () => deletePayableWithTransaction(btn.dataset.delPay),
