@@ -33,12 +33,6 @@ openSettle = function(kind,id){
   const paid=Number(item.paid_amount||0);
   const total=Number(item.amount||0);
   const remaining=Math.max(0,Math.round((total-paid)*100)/100);
-  const businessWallets=state.wallets.filter(w=>w.active!==false&&w.business_id===item.business_id);
-
-  if(!businessWallets.length){
-    return toast('Este negócio não possui uma carteira ativa para realizar o pagamento.','error');
-  }
-
   modal('Baixar pagamento',`<form id="settleForm" class="form-grid">
     <div class="field span-2">
       <label>${esc(item.description)}</label>
@@ -55,18 +49,11 @@ openSettle = function(kind,id){
       <div class="mini">Pode ser maior que o saldo em aberto. A diferença será registrada como juros/acréscimo.</div>
     </div>
 
-    <div class="field">
-      <label>Carteira</label>
-      <select id="sWallet" required>${walletOptions(item.business_id)}</select>
-    </div>
 
     <div class="field span-2">
       <div class="wallet-payment-adjustment" id="walletPaymentAdjustment"></div>
     </div>
 
-    <div class="field span-2">
-      <div class="wallet-payment-balance" id="walletPaymentBalance" aria-live="polite"></div>
-    </div>
 
     <div class="field">
       <label>Data e hora do pagamento</label>
@@ -90,13 +77,8 @@ openSettle = function(kind,id){
     </div>
   </form>`);
 
-  const getWallet=()=>state.wallets.find(w=>w.id===$('sWallet').value);
-  const getBalance=w=>typeof zielPositionSystemBalance==='function'?zielPositionSystemBalance(w):walletBalance(w);
-
   const paint=()=>{
-    const w=getWallet();
     const amount=Number($('sAmount').value);
-    const balanceBox=$('walletPaymentBalance');
     const adjustmentBox=$('walletPaymentAdjustment');
     const submit=$('settleSubmit');
 
@@ -114,40 +96,9 @@ openSettle = function(kind,id){
       ${interest>.009?'<div class="wallet-payment-interest-note"><strong>Pagamento com acréscimo.</strong><span>A conta será quitada pelo principal em aberto e a diferença será registrada como juros/acréscimo no pagamento.</span></div>':''}
     `;
 
-    if(!w){
-      balanceBox.innerHTML='<div class="wallet-payment-state error"><strong>Carteira não encontrada.</strong></div>';
-      submit.disabled=true;
-      return;
-    }
-
-    const available=Math.round(getBalance(w)*100)/100;
-    const after=validAmount?Math.round((available-amount)*100)/100:available;
-    const insufficient=validAmount&&available+0.009<amount;
-    const missing=insufficient?Math.round((amount-available)*100)/100:0;
-
-    balanceBox.className='wallet-payment-balance '+(insufficient?'insufficient':'sufficient');
-    balanceBox.innerHTML=`
-      <div class="wallet-payment-title">
-        <div><small>CARTEIRA SELECIONADA</small><strong>${esc(w.name)}</strong></div>
-        <span>${esc(businessName(w.business_id))}</span>
-      </div>
-      <div class="wallet-payment-values">
-        <div><small>Saldo disponível</small><strong>${fmt(available)}</strong></div>
-        <div><small>Pagamento real</small><strong>${validAmount?fmt(amount):'—'}</strong></div>
-        <div><small>Saldo após pagar</small><strong class="${insufficient?'r':''}">${validAmount?fmt(after):'—'}</strong></div>
-      </div>
-      ${insufficient
-        ?`<div class="wallet-payment-alert"><strong>Saldo insuficiente.</strong><span>Faltam ${fmt(missing)} nesta carteira.</span></div>`
-        :validAmount
-          ?'<div class="wallet-payment-ok">Saldo suficiente para realizar este pagamento.</div>'
-          :'<div class="wallet-payment-help">Informe um valor válido.</div>'}
-      <p class="mini">O saldo considera os lançamentos registrados no ZIEL até hoje. A baixa também é validada no banco.</p>
-    `;
-
-    submit.disabled=!validAmount||insufficient||!$('sPaidAt').value;
+    submit.disabled=!validAmount||!$('sPaidAt').value;
   };
 
-  $('sWallet').onchange=paint;
   $('sAmount').oninput=paint;
   $('sPaidAt').oninput=paint;
   paint();
@@ -158,18 +109,11 @@ openSettle = function(kind,id){
     const amount=Number($('sAmount').value);
     if(!Number.isFinite(amount)||amount<=0)return toast('Informe um valor válido.','error');
 
-    const w=getWallet();
-    if(!w)return toast('Selecione uma carteira válida.','error');
 
     const paidAtRaw=$('sPaidAt').value;
     if(!paidAtRaw)return toast('Informe a data e hora do pagamento.','error');
     const paidAt=new Date(paidAtRaw);
     if(Number.isNaN(paidAt.getTime()))return toast('Data e hora do pagamento inválidas.','error');
-
-    const available=Math.round(getBalance(w)*100)/100;
-    if(available+0.009<amount){
-      return toast('Saldo insuficiente. Disponível: '+fmt(available)+' · Pagamento: '+fmt(amount)+'.','error');
-    }
 
     const interest=Math.max(0,Math.round((amount-Math.min(amount,remaining))*100)/100);
     const principal=Math.min(amount,remaining);
@@ -177,7 +121,7 @@ openSettle = function(kind,id){
     await perform(
       async()=>supabase.rpc('pay_payable_with_adjustment',{
         p_id:id,
-        p_wallet:w.id,
+        p_wallet:null,
         p_paid_at:paidAt.toISOString(),
         p_method:$('sMethod').value,
         p_amount:amount
