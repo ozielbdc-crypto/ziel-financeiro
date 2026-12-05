@@ -161,7 +161,6 @@ renderDashboard = function(){
  </div>
  <div class="grid two" style="margin-top:14px">
    <div class="card"><div class="section-head"><h3>Despesas por categoria</h3><span class="mini">Top 6</span></div><div class="chart-box"><canvas id="chartCategorias"></canvas></div></div>
-   <div class="card"><div class="section-head"><h3>Saldo por carteira</h3><span class="mini">Atual</span></div><div class="wallet-list">${wallets.map(w=>`<div class="wallet-line"><span><small>${esc(businessName(w.business_id))}</small><b>${esc(w.name)}</b></span><strong class="${walletBalance(w)>=0?'g':'r'}">${fmt(walletBalance(w))}</strong></div>`).join('')||'<div class="empty">Nenhuma carteira.</div>'}</div></div>
  </div>
  <div class="due-grid" style="margin-top:14px">${dueCard('Vencidas',overdue,'r')}${dueCard('Vence em 7 dias',due7,'a')}${dueCard('Vence em 30 dias',due30,'b')}</div>
  <div class="card" style="margin-top:14px"><div class="section-head"><div><h3>Lucro por negócio</h3><span class="mini">Período atual</span></div></div>${profitTable(byBusiness)}</div>
