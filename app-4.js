@@ -32,7 +32,7 @@ function openSettle(kind,id){
         <label>Valor desta baixa</label>
         <input class="input" id="sAmount" type="number" inputmode="decimal" step="0.01" min="0.01" max="${remaining.toFixed(2)}" value="${remaining.toFixed(2)}" required>
       </div>
-      <div class="field"><label>Carteira</label><select id="sWallet" required>${walletOptions(item.business_id)}</select></div>
+      
       <div class="field"><label>Data</label><input class="input" id="sDate" type="date" value="${iso()}" required></div>
       <div class="field"><label>Forma</label><select id="sMethod" required><option value="">Selecione…</option><option>Pix</option><option>Dinheiro</option><option>Cartão Débito</option><option>Cartão Crédito</option><option>Boleto</option><option>Transferência</option></select></div>
       <div class="actions span-2"><button class="btn btn-green">Confirmar baixa</button></div>
@@ -47,7 +47,7 @@ function openSettle(kind,id){
       await perform(
         async()=>supabase.rpc('pay_payable_partial',{
           p_id:id,
-          p_wallet:$('sWallet').value,
+          p_wallet:null,
           p_date:$('sDate').value,
           p_method:$('sMethod').value,
           p_amount:amount
@@ -60,7 +60,7 @@ function openSettle(kind,id){
 
   modal('Baixar recebimento',`<form id="settleForm" class="form-grid">
     <div class="field span-2"><label>${esc(item.description)}</label><strong>${fmt(item.amount)}</strong></div>
-    <div class="field"><label>Carteira</label><select id="sWallet" required>${walletOptions(item.business_id)}</select></div>
+    
     <div class="field"><label>Data</label><input class="input" id="sDate" type="date" value="${iso()}" required></div>
     <div class="field"><label>Forma</label><select id="sMethod" required><option value="">Selecione…</option><option>Pix</option><option>Dinheiro</option><option>Cartão Débito</option><option>Cartão Crédito</option><option>Boleto</option><option>Transferência</option></select></div>
     <div class="actions span-2"><button class="btn btn-green">Confirmar baixa</button></div>
@@ -71,7 +71,7 @@ function openSettle(kind,id){
     await perform(
       async()=>supabase.rpc('receive_receivable',{
         p_id:id,
-        p_wallet:$('sWallet').value,
+        p_wallet:null,
         p_date:$('sDate').value,
         p_method:$('sMethod').value
       }),
