@@ -11,6 +11,21 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>.nav [data-page="carteiras"],.nav [data-page="transferencias"],.nav [data-page="posicao"],.nav [data-page="conciliacao"]{display:none!important}</style>
 <style>#txForm>.field{align-content:start}#txForm #mAmount{align-self:start}</style>
+<style>
+.calendar-day-modal{overflow-x:hidden}
+.calendar-day-modal .desktop-table{display:none!important}
+.calendar-day-modal .mobile-cards{display:grid;gap:12px}
+.calendar-day-modal .mobile-record{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.calendar-day-modal .mobile-record-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.calendar-day-modal .mobile-record-title{min-width:0;font-weight:700;overflow-wrap:anywhere}
+.calendar-day-modal .mobile-record-value{font-weight:800;white-space:nowrap}
+.calendar-day-modal .mobile-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.calendar-day-modal .mobile-field{min-width:0;overflow-wrap:anywhere}
+.calendar-day-modal .mobile-field>span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.calendar-day-modal .mobile-record-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.calendar-day-modal .mobile-record-actions .btn{flex:1 1 135px;width:auto;min-width:0;white-space:normal;min-height:40px}
+@media(max-width:420px){.calendar-day-modal .mobile-record-grid{grid-template-columns:1fr}}
+</style>
 </head><body><div id="app"></div>
 <script src="./api.js"></script>
 <script src="./app-1.js"></script>
